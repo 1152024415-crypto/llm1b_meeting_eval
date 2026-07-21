@@ -148,11 +148,19 @@ def prepare(
     python_dependency = _dependency(dependencies, "python")
     llama_dependency = _dependency(dependencies, "llama")
     model_dependency = _dependency(dependencies, "model")
+    llama_license_dependency = _dependency(dependencies, "llama_license")
+    model_license_dependency = _dependency(dependencies, "model_license")
     cache_dir.mkdir(parents=True, exist_ok=True)
     output_dir.mkdir(parents=True, exist_ok=True)
     python_archive = _cached_dependency(python_dependency, cache_dir, skip_download)
     llama_archive = _cached_dependency(llama_dependency, cache_dir, skip_download)
     model_file = _cached_dependency(model_dependency, cache_dir, skip_download)
+    llama_license_file = _cached_dependency(
+        llama_license_dependency, cache_dir, skip_download
+    )
+    model_license_file = _cached_dependency(
+        model_license_dependency, cache_dir, skip_download
+    )
 
     bundle_root = _safe_child(output_dir, output_dir / dependencies["bundle_name"])
     if bundle_root.exists():
@@ -208,6 +216,10 @@ def prepare(
 
     installed_model = models_root / model_dependency["file_name"]
     shutil.copy2(model_file, installed_model)
+    licenses_root = bundle_root / "third_party" / "licenses"
+    licenses_root.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(llama_license_file, licenses_root / "llama.cpp-LICENSE.txt")
+    shutil.copy2(model_license_file, licenses_root / "Qwen2.5-LICENSE.txt")
     config_template = json.loads(
         (project_root / "config.example.json").read_text(encoding="utf-8")
     )
@@ -223,6 +235,8 @@ def prepare(
         Path("runtime/python/python.exe"),
         Path("runtime/llama/llama-server.exe"),
         Path("models") / model_dependency["file_name"],
+        Path("third_party/licenses/llama.cpp-LICENSE.txt"),
+        Path("third_party/licenses/Qwen2.5-LICENSE.txt"),
     ]
     critical_files = []
     for relative in critical_paths:

@@ -20,10 +20,14 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(payload["bundle_name"], "llm1b_meeting_eval-offline")
         dependencies = payload["dependencies"]
-        self.assertEqual({item["id"] for item in dependencies}, {"python", "llama", "model"})
+        self.assertEqual(
+            {item["id"] for item in dependencies},
+            {"python", "llama", "model", "llama_license", "model_license"},
+        )
         allowed_hosts = {
             "github.com",
             "huggingface.co",
+            "raw.githubusercontent.com",
             "www.python.org",
             "docs.python.org",
         }
@@ -83,6 +87,8 @@ class DistributionTests(unittest.TestCase):
                 {"llama-server.exe": b"fake-llama", "ggml.dll": b"fake-dll"},
             )
             (cache / "model.gguf").write_bytes(b"fake-model")
+            (cache / "llama-license.txt").write_bytes(b"fake-llama-license")
+            (cache / "model-license.txt").write_bytes(b"fake-model-license")
             dependencies_path = root / "dependencies.json"
             dependencies_path.write_text(
                 json.dumps(
@@ -94,6 +100,8 @@ class DistributionTests(unittest.TestCase):
                             self._dependency("python", "python.zip", cache),
                             self._dependency("llama", "llama.zip", cache),
                             self._dependency("model", "model.gguf", cache),
+                            self._dependency("llama_license", "llama-license.txt", cache),
+                            self._dependency("model_license", "model-license.txt", cache),
                         ],
                     }
                 ),
@@ -128,6 +136,8 @@ class DistributionTests(unittest.TestCase):
                 "runtime/python/python.exe",
                 "runtime/llama/llama-server.exe",
                 "models/model.gguf",
+                "third_party/licenses/llama.cpp-LICENSE.txt",
+                "third_party/licenses/Qwen2.5-LICENSE.txt",
                 "bundle-manifest.json",
             ):
                 self.assertTrue((bundle / relative).exists(), relative)

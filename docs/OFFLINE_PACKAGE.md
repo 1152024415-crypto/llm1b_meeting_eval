@@ -10,7 +10,7 @@
 python scripts\prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist
 ```
 
-脚本下载并校验固定版本的 Python、llama.cpp CPU 运行时和 Qwen GGUF。断线后再次执行会从 `.part` 文件续传；校验通过的缓存不会重下。产物是：
+脚本下载并校验固定版本的 Python、llama.cpp CPU 运行时、Qwen GGUF 及其官方许可文本。断线后再次执行会从 `.part` 文件续传；校验通过的缓存不会重下。产物是：
 
 ```text
 dist\llm1b_meeting_eval-offline\
@@ -95,4 +95,3 @@ certutil -hashfile llm1b_meeting_eval-offline-0.1.0.zip SHA256
 - 提示缺 WAV：默认只是警告；若 `require_wav` 为 `true`，该 TXT 会被跳过。
 - 速度慢：CPU 推理属于预期；一次只运行一个实例，关闭高占用程序。
 - 模型服务未启动：查看对应结果目录中的 `llama-server.log`，再读项目 Skill 的 troubleshooting reference。
-
