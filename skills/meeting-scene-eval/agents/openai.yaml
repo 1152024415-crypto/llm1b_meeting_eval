@@ -1,0 +1,4 @@
+interface:
+  display_name: "会议场景离线评测"
+  short_description: "在 Windows 黄区运行并排查离线会议场景推理评测"
+  default_prompt: "Use $meeting-scene-eval to run or troubleshoot this offline meeting-scene evaluation project."

@@ -52,6 +52,7 @@ class DistributionTests(unittest.TestCase):
     def test_python_distribution_scripts_compile(self) -> None:
         for relative in (
             "scripts/run.py",
+            "scripts/test.py",
             "scripts/prepare_offline.py",
             "scripts/verify_bundle.py",
         ):
@@ -118,6 +119,11 @@ class DistributionTests(unittest.TestCase):
             bundle = output / "llm1b_meeting_eval-offline"
             for relative in (
                 "run.bat",
+                "README.md",
+                "docs/OFFLINE_PACKAGE.md",
+                "skills/meeting-scene-eval/SKILL.md",
+                "scripts/test.py",
+                "tests/test_distribution.py",
                 "src/meeting_eval/cli.py",
                 "runtime/python/python.exe",
                 "runtime/llama/llama-server.exe",

@@ -160,6 +160,7 @@ def prepare(
     bundle_root.mkdir(parents=True)
     for relative in (
         "src",
+        "tests",
         "prompts",
         "skills",
         "docs",
@@ -167,9 +168,12 @@ def prepare(
         "README.md",
         "AGENTS.md",
         "LICENSE",
+        "CHANGELOG.md",
+        "pyproject.toml",
         "config.example.json",
         "run.bat",
         "scripts/run.py",
+        "scripts/test.py",
         "scripts/verify_bundle.py",
         "scripts/dependencies.json",
     ):

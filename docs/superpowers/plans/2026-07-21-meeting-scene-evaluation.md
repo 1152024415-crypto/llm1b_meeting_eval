@@ -455,7 +455,7 @@ if not exist "%PYTHON_EXE%" set "PYTHON_EXE=python"
 
 `verify_bundle.py` 检查 `run.bat`、配置、提示词、Python、llama-server、模型及每个哈希；`--smoke-test` 时验证便携 Python 导入和 llama-server 版本命令。
 
-Run: `python scripts/prepare_offline.py --skip-download --dependencies tests/fixtures/dependencies.json --cache-dir tests/fixtures/cache --output-dir dist-test --no-archive`  
+Run: `python scripts/prepare_offline.py --skip-download --dependencies tests/fixtures/dependencies.json --cache-dir tests/fixtures/cache --output-dir dist-test --no-archive`
 Expected: 在小型假依赖夹具上生成并验证 ZIP。
 
 - [ ] **Step 5: 运行测试**
@@ -545,12 +545,12 @@ git commit -m "docs: add progressive offline evaluation guides"
 
 执行准备脚本的下载阶段，将每个下载文件的 `Get-FileHash -Algorithm SHA256` 与官方发布信息核对，再把实际值固化到 `scripts/dependencies.json`。不使用 `latest` URL。
 
-Run: `python scripts/prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`  
+Run: `python scripts/prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`
 Expected: 生成版本化 ZIP 和 `.sha256`，脚本退出 0。
 
 - [ ] **Step 2: 验证完整离线包**
 
-Run: `python scripts/verify_bundle.py --bundle-root dist\llm1b_meeting_eval-offline --smoke-test`  
+Run: `python scripts/verify_bundle.py --bundle-root dist\llm1b_meeting_eval-offline --smoke-test`
 Expected: 所有结构、哈希和 `meeting_eval validate` 检查通过。
 
 - [ ] **Step 3: 使用真实模型做受控冒烟推理**
