@@ -127,8 +127,9 @@ llm1b_meeting_eval/
 │  ├─ pipeline.py
 │  └─ report.py
 ├─ scripts/
-│  ├─ prepare_offline.ps1
-│  └─ verify_bundle.ps1
+│  ├─ run.py
+│  ├─ prepare_offline.py
+│  └─ verify_bundle.py
 ├─ tests/
 ├─ skills/meeting-scene-eval/
 │  ├─ SKILL.md
@@ -231,7 +232,7 @@ dist/
 
 ## 10. 离线包
 
-联网准备机执行 `scripts/prepare_offline.ps1`：
+联网准备机执行 `python scripts/prepare_offline.py`：
 
 1. 从固定官方 URL 下载指定版本的 Windows x64 CPU `llama.cpp`；
 2. 下载固定官方 Qwen GGUF 文件；

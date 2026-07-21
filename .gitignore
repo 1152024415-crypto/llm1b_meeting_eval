@@ -10,6 +10,7 @@ models/
 runtime/
 results/
 dist/
+.offline-cache/
 *.gguf
 *.zip
 *.zip.sha256

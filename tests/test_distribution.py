@@ -1,0 +1,166 @@
+import hashlib
+import json
+import subprocess
+import tempfile
+import unittest
+import urllib.parse
+import zipfile
+from pathlib import Path
+
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+
+
+class DistributionTests(unittest.TestCase):
+    def test_dependency_manifest_is_pinned_to_official_sources(self) -> None:
+        payload = json.loads(
+            (REPOSITORY / "scripts/dependencies.json").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(payload["schema_version"], 1)
+        self.assertEqual(payload["bundle_name"], "llm1b_meeting_eval-offline")
+        dependencies = payload["dependencies"]
+        self.assertEqual({item["id"] for item in dependencies}, {"python", "llama", "model"})
+        allowed_hosts = {
+            "github.com",
+            "huggingface.co",
+            "www.python.org",
+            "docs.python.org",
+        }
+        for item in dependencies:
+            self.assertGreater(item["size"], 0)
+            self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
+            self.assertIn(urllib.parse.urlsplit(item["url"]).hostname, allowed_hosts)
+            self.assertIn(
+                urllib.parse.urlsplit(item["license_url"]).hostname,
+                allowed_hosts,
+            )
+
+    def test_windows_entrypoint_only_delegates_to_python(self) -> None:
+        text = (REPOSITORY / "run.bat").read_text(encoding="utf-8")
+
+        self.assertIn("%~dp0scripts\\run.py", text)
+        self.assertIn("%*", text)
+        self.assertNotIn("powershell", text.casefold())
+
+    def test_private_and_large_directories_are_git_ignored(self) -> None:
+        patterns = (REPOSITORY / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+        for required in ("data/", "models/", "runtime/", "results/", "dist/", "*.gguf"):
+            self.assertIn(required, patterns)
+
+    def test_python_distribution_scripts_compile(self) -> None:
+        for relative in (
+            "scripts/run.py",
+            "scripts/prepare_offline.py",
+            "scripts/verify_bundle.py",
+        ):
+            command = [
+                "python",
+                "-m",
+                "py_compile",
+                str(REPOSITORY / relative),
+            ]
+            completed = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+
+    def test_distribution_has_no_powershell_business_scripts(self) -> None:
+        self.assertEqual(list((REPOSITORY / "scripts").glob("*.ps1")), [])
+
+    def test_cached_fixture_builds_and_tamper_is_detected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cache = root / "cache"
+            output = root / "output"
+            cache.mkdir()
+            self._write_zip(
+                cache / "python.zip",
+                {"python.exe": b"fake-python", "python311._pth": b"python311.zip\n.\n"},
+            )
+            self._write_zip(
+                cache / "llama.zip",
+                {"llama-server.exe": b"fake-llama", "ggml.dll": b"fake-dll"},
+            )
+            (cache / "model.gguf").write_bytes(b"fake-model")
+            dependencies_path = root / "dependencies.json"
+            dependencies_path.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "bundle_name": "llm1b_meeting_eval-offline",
+                        "bundle_version": "test",
+                        "dependencies": [
+                            self._dependency("python", "python.zip", cache),
+                            self._dependency("llama", "llama.zip", cache),
+                            self._dependency("model", "model.gguf", cache),
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            prepare = subprocess.run(
+                [
+                    "python",
+                    str(REPOSITORY / "scripts/prepare_offline.py"),
+                    "--dependencies",
+                    str(dependencies_path),
+                    "--cache-dir",
+                    str(cache),
+                    "--output-dir",
+                    str(output),
+                    "--skip-download",
+                    "--no-archive",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(prepare.returncode, 0, prepare.stdout + prepare.stderr)
+            bundle = output / "llm1b_meeting_eval-offline"
+            for relative in (
+                "run.bat",
+                "src/meeting_eval/cli.py",
+                "runtime/python/python.exe",
+                "runtime/llama/llama-server.exe",
+                "models/model.gguf",
+                "bundle-manifest.json",
+            ):
+                self.assertTrue((bundle / relative).exists(), relative)
+
+            (bundle / "models/model.gguf").write_bytes(b"tampered")
+            verify = subprocess.run(
+                [
+                    "python",
+                    str(REPOSITORY / "scripts/verify_bundle.py"),
+                    "--bundle-root",
+                    str(bundle),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(verify.returncode, 0)
+            self.assertIn("SHA-256", verify.stdout + verify.stderr)
+
+    @staticmethod
+    def _write_zip(path: Path, files: dict[str, bytes]) -> None:
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, content in files.items():
+                archive.writestr(name, content)
+
+    @staticmethod
+    def _dependency(identifier: str, filename: str, cache: Path) -> dict[str, object]:
+        source = cache / filename
+        return {
+            "id": identifier,
+            "name": f"fixture-{identifier}",
+            "version": "test",
+            "file_name": filename,
+            "url": f"https://www.python.org/{filename}",
+            "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            "size": source.stat().st_size,
+            "license_url": "https://docs.python.org/3/license.html",
+            "kind": "zip" if filename.endswith(".zip") else "file",
+        }
+
+
+if __name__ == "__main__":
+    unittest.main()

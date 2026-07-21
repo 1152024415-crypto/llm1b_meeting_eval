@@ -6,7 +6,7 @@
 
 **Architecture:** Python 标准库代码负责配置、数据发现、提示词、HTTP 调用、解析、断点续跑和报告；一次性启动只监听 `127.0.0.1` 的便携 `llama-server.exe` 加载 GGUF。联网准备脚本下载并校验固定版本的 llama.cpp、Qwen GGUF 和 Python embeddable runtime，黄区用户只运行 `run.bat`。
 
-**Tech Stack:** Python 3 标准库、`unittest`、PowerShell 5.1+、Windows batch、llama.cpp、Qwen2.5-1.5B-Instruct-GGUF Q4_K_M、JSON/JSONL/CSV/Markdown。
+**Tech Stack:** Python 3 标准库、`unittest`、Windows batch、llama.cpp、Qwen2.5-1.5B-Instruct-GGUF Q4_K_M、JSON/JSONL/CSV/Markdown。
 
 ---
 
@@ -23,8 +23,9 @@
 - `src/meeting_eval/report.py`：CSV、Markdown 和错误日志生成。
 - `src/meeting_eval/pipeline.py`：单文件及批处理编排。
 - `src/meeting_eval/cli.py`：`validate`、`run`、`report` 命令入口。
-- `scripts/prepare_offline.ps1`：联网准备机下载、校验、组装和压缩离线包。
-- `scripts/verify_bundle.ps1`：不依赖网络的离线包结构与哈希校验。
+- `scripts/run.py`：由 `run.bat` 调用，定位配置并进入 Python CLI。
+- `scripts/prepare_offline.py`：联网准备机下载、校验、组装和压缩离线包。
+- `scripts/verify_bundle.py`：不依赖网络的离线包结构与哈希校验。
 - `run.bat`：黄区唯一必需入口。
 - `skills/meeting-scene-eval/`：供黄区纯 LLM AI 渐进读取的操作技能。
 
@@ -418,16 +419,16 @@ git commit -m "feat: run resumable meeting evaluation pipeline"
 
 **Files:**
 - Create: `run.bat`
-- Create: `scripts/run.ps1`
+- Create: `scripts/run.py`
 - Create: `scripts/dependencies.json`
-- Create: `scripts/prepare_offline.ps1`
-- Create: `scripts/verify_bundle.ps1`
+- Create: `scripts/prepare_offline.py`
+- Create: `scripts/verify_bundle.py`
 - Create: `tests/test_distribution.py`
 - Create: `third_party/README.md`
 
 - [ ] **Step 1: 写发行结构失败测试**
 
-`tests/test_distribution.py` 读取 `dependencies.json`，验证每项包含 `name/version/url/sha256/license_url`，URL 只允许官方 GitHub、Hugging Face Qwen 和 python.org 域；验证 `run.bat` 只委托给 PowerShell，且 `.gitignore` 排除模型、运行时、数据、结果和 dist。
+`tests/test_distribution.py` 读取 `dependencies.json`，验证每项包含 `name/version/url/sha256/license_url`，URL 只允许官方 GitHub、Hugging Face Qwen 和 python.org 域；验证 `run.bat` 只委托给 Python 启动器、不依赖 PowerShell，且 `.gitignore` 排除模型、运行时、数据、结果和 dist。
 
 - [ ] **Step 2: 运行并确认失败**
 
@@ -436,26 +437,25 @@ Expected: 缺少发行文件导致失败。
 
 - [ ] **Step 3: 实现运行入口和依赖清单**
 
-`run.bat` 使用 `%~dp0` 定位项目并执行：
+`run.bat` 使用 `%~dp0` 定位项目、优先选择便携 Python 并执行：
 
 ```bat
-@echo off
-setlocal
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\run.ps1" %*
-exit /b %ERRORLEVEL%
+set "PYTHON_EXE=%~dp0runtime\python\python.exe"
+if not exist "%PYTHON_EXE%" set "PYTHON_EXE=python"
+"%PYTHON_EXE%" "%~dp0scripts\run.py" %*
 ```
 
-`run.ps1` 优先使用 `runtime\python\python.exe`，开发环境可显式传 `-PythonExe`；不存在 `config.json` 时从模板复制；设置嵌入式 Python 的源代码路径并执行 `-m meeting_eval run`。
+`run.py` 不存在 `config.json` 时从模板复制，随后调用 `meeting_eval` CLI。
 
 `dependencies.json` 固定官方 Qwen2.5-1.5B-Instruct Q4_K_M、Windows CPU llama.cpp 和 Python embeddable x64 的版本、直接 URL 与实测 SHA-256。
 
 - [ ] **Step 4: 实现并验证打包脚本**
 
-`prepare_offline.ps1` 使用 `Invoke-WebRequest` 的可恢复缓存，逐项 `Get-FileHash -Algorithm SHA256`，解压至 staging，写入 Python `._pth` 使其能导入 `src`，复制必要项目文件，调用 `verify_bundle.ps1` 后使用 `Compress-Archive` 生成 ZIP 和 `.sha256`。
+`prepare_offline.py` 使用 Python 标准库实现断点下载缓存、SHA-256、ZIP 安全解压、Python `._pth` 配置、项目复制和 Zip64 压缩。
 
-`verify_bundle.ps1` 检查 `run.bat`、配置、提示词、Python、llama-server、模型及每个哈希；`-SmokeTest` 时运行 `python -m meeting_eval validate`。
+`verify_bundle.py` 检查 `run.bat`、配置、提示词、Python、llama-server、模型及每个哈希；`--smoke-test` 时验证便携 Python 导入和 llama-server 版本命令。
 
-Run: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare_offline.ps1 -SkipDownload -FixtureRoot tests/fixtures/distribution`  
+Run: `python scripts/prepare_offline.py --skip-download --dependencies tests/fixtures/dependencies.json --cache-dir tests/fixtures/cache --output-dir dist-test --no-archive`  
 Expected: 在小型假依赖夹具上生成并验证 ZIP。
 
 - [ ] **Step 5: 运行测试**
@@ -545,12 +545,12 @@ git commit -m "docs: add progressive offline evaluation guides"
 
 执行准备脚本的下载阶段，将每个下载文件的 `Get-FileHash -Algorithm SHA256` 与官方发布信息核对，再把实际值固化到 `scripts/dependencies.json`。不使用 `latest` URL。
 
-Run: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare_offline.ps1 -CacheDir D:\proj\llm1b_meeting_eval-cache -OutputDir dist`  
+Run: `python scripts/prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`  
 Expected: 生成版本化 ZIP 和 `.sha256`，脚本退出 0。
 
 - [ ] **Step 2: 验证完整离线包**
 
-Run: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_bundle.ps1 -BundleRoot dist\llm1b_meeting_eval-offline -SmokeTest`  
+Run: `python scripts/verify_bundle.py --bundle-root dist\llm1b_meeting_eval-offline --smoke-test`  
 Expected: 所有结构、哈希和 `meeting_eval validate` 检查通过。
 
 - [ ] **Step 3: 使用真实模型做受控冒烟推理**

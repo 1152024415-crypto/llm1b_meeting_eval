@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "bundle_name": "llm1b_meeting_eval-offline",
+  "bundle_version": "0.1.0",
+  "dependencies": [
+    {
+      "id": "python",
+      "name": "Python Windows embeddable package (64-bit)",
+      "version": "3.11.9",
+      "file_name": "python-3.11.9-embed-amd64.zip",
+      "url": "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip",
+      "sha256": "009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b",
+      "size": 11249023,
+      "license_url": "https://docs.python.org/3/license.html",
+      "kind": "zip"
+    },
+    {
+      "id": "llama",
+      "name": "llama.cpp Windows x64 CPU binaries",
+      "version": "b9637",
+      "file_name": "llama-b9637-bin-win-cpu-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b9637/llama-b9637-bin-win-cpu-x64.zip",
+      "sha256": "f7783c2b8c007f95e710ac40f26a24861a80b603b0b739fc54d7c926a4716c1e",
+      "size": 16906751,
+      "license_url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "kind": "zip"
+    },
+    {
+      "id": "model",
+      "name": "Qwen2.5-1.5B-Instruct-GGUF Q4_K_M",
+      "version": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "file_name": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "size": 1117320736,
+      "license_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/LICENSE",
+      "kind": "file"
+    }
+  ]
+}
+
