@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "data_root": "data",
+  "results_root": "results",
+  "conditions": [
+    "2m",
+    "2madd12db",
+    "5m",
+    "5madd12db"
+  ],
+  "model_path": "models/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "server_path": "runtime/llama/llama-server.exe",
+  "prompt_path": "prompts/meeting_scene_v1.txt",
+  "generation": {
+    "context_size": 4096,
+    "max_tokens": 256,
+    "temperature": 0.1,
+    "seed": 42
+  },
+  "network": {
+    "request_timeout_seconds": 120,
+    "request_retries": 2,
+    "format_repair_attempts": 1,
+    "server_start_timeout_seconds": 120,
+    "server_port": 0
+  },
+  "require_wav": false
+}
+

@@ -1,1 +1,15 @@
 .worktrees/
+__pycache__/
+*.py[cod]
+.coverage
+.pytest_cache/
+.venv/
+config.json
+data/
+models/
+runtime/
+results/
+dist/
+*.gguf
+*.zip
+*.zip.sha256
