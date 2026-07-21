@@ -80,6 +80,7 @@ def build_manifest(config: AppConfig, prompt_hash: str, model_hash: str) -> dict
         "context_size": config.context_size,
         "max_tokens": config.max_tokens,
         "temperature": config.temperature,
+        "repeat_penalty": config.repeat_penalty,
         "seed": config.seed,
         "request_timeout_seconds": config.request_timeout_seconds,
         "request_retries": config.request_retries,
@@ -299,6 +300,7 @@ def run_with_local_server(
     generation = GenerationConfig(
         max_tokens=config.max_tokens,
         temperature=config.temperature,
+        repeat_penalty=config.repeat_penalty,
         seed=config.seed,
     )
     with server:

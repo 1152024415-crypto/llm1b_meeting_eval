@@ -16,6 +16,7 @@ class LlamaClientError(RuntimeError):
 class GenerationConfig:
     max_tokens: int
     temperature: float
+    repeat_penalty: float
     seed: int
 
 
@@ -43,6 +44,7 @@ class LlamaClient:
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": self._generation.max_tokens,
             "temperature": self._generation.temperature,
+            "repeat_penalty": self._generation.repeat_penalty,
             "seed": self._generation.seed,
             "stream": False,
         }

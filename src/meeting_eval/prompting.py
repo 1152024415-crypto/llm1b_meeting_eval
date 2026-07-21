@@ -30,7 +30,7 @@ def render_prompt(template: str, asr_text: str) -> str:
 
 
 def render_format_repair(raw_response: str) -> str:
-    return f"""下面是你刚才的判断。只修复输出格式，不得重新判断、改变场景结论、开会结论或置信度。
+    return f"""下面是你刚才的判断。直接修复格式，不要展示思考过程，不得重新判断、改变场景结论、开会结论或置信度。总结不超过 60 个汉字，不要重复。
 
 原始输出开始：
 {raw_response.strip()}
@@ -41,4 +41,3 @@ def render_format_repair(raw_response: str) -> str:
 开会？：<保留原来的 是 / 否 / 无法判断>
 置信度：<保留原来的 0-100%>
 """
-

@@ -19,6 +19,7 @@ def valid_payload() -> dict[str, object]:
             "context_size": 4096,
             "max_tokens": 256,
             "temperature": 0.1,
+            "repeat_penalty": 1.1,
             "seed": 42,
         },
         "network": {
@@ -58,6 +59,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.model_path, (self.root / "models/qwen.gguf").resolve())
         self.assertEqual(config.context_size, 4096)
         self.assertEqual(config.temperature, 0.1)
+        self.assertEqual(config.repeat_penalty, 1.1)
         self.assertEqual(config.server_port, 0)
         self.assertFalse(config.require_wav)
 

@@ -53,6 +53,7 @@ class LlamaClientTests(unittest.TestCase):
         self.generation = GenerationConfig(
             max_tokens=256,
             temperature=0.1,
+            repeat_penalty=1.1,
             seed=42,
         )
 
@@ -72,6 +73,7 @@ class LlamaClientTests(unittest.TestCase):
         self.assertEqual(payload["messages"][0]["content"], "分析这段中文文本")
         self.assertEqual(payload["temperature"], 0.1)
         self.assertEqual(payload["max_tokens"], 256)
+        self.assertEqual(payload["repeat_penalty"], 1.1)
         self.assertFalse(payload["stream"])
 
     def test_retries_temporary_server_failure(self) -> None:

@@ -22,6 +22,7 @@ class AppConfig:
     context_size: int
     max_tokens: int
     temperature: float
+    repeat_penalty: float
     seed: int
     request_timeout_seconds: float
     request_retries: int
@@ -117,6 +118,7 @@ def load_config(path: Path) -> AppConfig:
         context_size=context_size,
         max_tokens=max_tokens,
         temperature=_number(generation, "temperature", 0.0, 2.0),
+        repeat_penalty=_number(generation, "repeat_penalty", 0.0, 2.0),
         seed=_integer(generation, "seed", -2_147_483_648, 2_147_483_647),
         request_timeout_seconds=_number(network, "request_timeout_seconds", 0.1),
         request_retries=_integer(network, "request_retries", 0, 10),

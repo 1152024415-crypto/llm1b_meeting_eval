@@ -46,7 +46,14 @@ class PromptingTests(unittest.TestCase):
         self.assertIn("开会？：", repair)
         self.assertIn("置信度：", repair)
 
+    def test_production_prompt_is_bounded_for_small_models(self) -> None:
+        prompt_path = Path(__file__).resolve().parents[1] / "prompts/meeting_scene_v1.txt"
+        prompt = prompt_path.read_text(encoding="utf-8")
+
+        self.assertIn("总结不超过 60 个汉字", prompt)
+        self.assertIn("不要展示思考过程", prompt)
+        self.assertIn("不要重复", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()
-

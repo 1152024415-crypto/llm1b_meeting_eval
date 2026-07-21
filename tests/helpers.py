@@ -42,6 +42,7 @@ def make_project(root: Path, texts: dict[str, str] | None = None) -> tuple[Path,
             "context_size": 4096,
             "max_tokens": 256,
             "temperature": 0.1,
+            "repeat_penalty": 1.1,
             "seed": 42,
         },
         "network": {
@@ -69,4 +70,3 @@ class FakeClient:
         if isinstance(response, BaseException):
             raise response
         return str(response)
-

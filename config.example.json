@@ -13,8 +13,9 @@
   "prompt_path": "prompts/meeting_scene_v1.txt",
   "generation": {
     "context_size": 4096,
-    "max_tokens": 256,
+    "max_tokens": 128,
     "temperature": 0.1,
+    "repeat_penalty": 1.1,
     "seed": 42
   },
   "network": {
@@ -26,4 +27,3 @@
   },
   "require_wav": false
 }
-
