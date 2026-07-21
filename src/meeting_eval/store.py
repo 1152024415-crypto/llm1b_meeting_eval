@@ -100,3 +100,19 @@ class PredictionStore:
             if record.status != "error"
         }
 
+
+def current_records(records: list[PredictionRecord]) -> list[PredictionRecord]:
+    order: list[tuple[str, str, str, str, str]] = []
+    latest: dict[tuple[str, str, str, str, str], PredictionRecord] = {}
+    for record in records:
+        key = (
+            record.condition,
+            record.relative_txt,
+            record.input_sha256,
+            record.model_sha256,
+            record.prompt_sha256,
+        )
+        if key not in latest:
+            order.append(key)
+        latest[key] = record
+    return [latest[key] for key in order]
