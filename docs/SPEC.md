@@ -21,7 +21,7 @@ data/
 ## 3. 模型与运行时
 
 - 默认模型：Qwen3.5-0.8B，GGUF BF16 完整精度权重，不做 Q8/Q4 权重量化。
-- 推理后端：固定版本的 llama.cpp `llama-server.exe`，仅监听本机回环地址。
+- 推理后端：固定版本的 llama.cpp `llama-server.exe`，仅监听本机回环地址，并显式使用 `--reasoning off`，避免思考内容占用结构化输出 token。
 - 默认参数：上下文 4096、最多生成 128 token、温度 0.1、重复惩罚 1.1、seed 42。
 - 离线包自带 Windows x64 embeddable Python，不要求黄区预装环境。
 

@@ -28,6 +28,7 @@ git diff --check
 - 项目/离线包版本：`0.2.0`。
 - 模型：完整 BF16 `Qwen3.5-0.8B`，固定文件名 `Qwen3.5-0.8B-BF16.gguf`。
 - GGUF 来源提交：`ggml-org/Qwen3.5-0.8B-GGUF@8fea620810c4afa23dd6443f999a48574c1611a3`。
+- llama.cpp 启动参数必须保留 `--reasoning off`，保证三行结果进入 `message.content`。
 - 重建命令：`python scripts\prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`。
 - 黄区不得自行替换同名模型；模型哈希变化时必须作为新的实验版本处理。
 
