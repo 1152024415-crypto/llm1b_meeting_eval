@@ -19,6 +19,7 @@ class DistributionTests(unittest.TestCase):
 
         self.assertEqual(payload["schema_version"], 1)
         self.assertEqual(payload["bundle_name"], "llm1b_meeting_eval-offline")
+        self.assertEqual(payload["bundle_version"], "0.2.0")
         dependencies = payload["dependencies"]
         self.assertEqual(
             {item["id"] for item in dependencies},
@@ -39,6 +40,35 @@ class DistributionTests(unittest.TestCase):
                 urllib.parse.urlsplit(item["license_url"]).hostname,
                 allowed_hosts,
             )
+
+        model = next(item for item in dependencies if item["id"] == "model")
+        self.assertEqual(model["name"], "Qwen3.5-0.8B-GGUF BF16")
+        self.assertEqual(
+            model["version"],
+            "8fea620810c4afa23dd6443f999a48574c1611a3",
+        )
+        self.assertEqual(model["file_name"], "Qwen3.5-0.8B-BF16.gguf")
+        self.assertEqual(model["size"], 1_557_662_496)
+        self.assertEqual(
+            model["sha256"],
+            "aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37",
+        )
+        self.assertIn(model["version"], model["url"])
+        self.assertIn("Qwen3.5-0.8B-GGUF", model["url"])
+
+        model_license = next(
+            item for item in dependencies if item["id"] == "model_license"
+        )
+        self.assertEqual(model_license["file_name"], "Qwen3.5-LICENSE.txt")
+        self.assertEqual(
+            model_license["version"],
+            "2fc06364715b967f1860aea9cf38778875588b17",
+        )
+        self.assertEqual(model_license["size"], 11_544)
+        self.assertEqual(
+            model_license["sha256"],
+            "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+        )
 
     def test_windows_entrypoint_only_delegates_to_python(self) -> None:
         text = (REPOSITORY / "run.bat").read_text(encoding="utf-8")
@@ -137,7 +167,7 @@ class DistributionTests(unittest.TestCase):
                 "runtime/llama/llama-server.exe",
                 "models/model.gguf",
                 "third_party/licenses/llama.cpp-LICENSE.txt",
-                "third_party/licenses/Qwen2.5-LICENSE.txt",
+                "third_party/licenses/Qwen3.5-LICENSE.txt",
                 "bundle-manifest.json",
             ):
                 self.assertTrue((bundle / relative).exists(), relative)

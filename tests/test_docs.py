@@ -77,6 +77,16 @@ class DocumentationTests(unittest.TestCase):
             self.assertIn("不能称为准确率", text, relative)
             self.assertIn("未经校准", text, relative)
 
+    def test_current_user_docs_describe_full_qwen35_bf16_model(self) -> None:
+        for relative in (
+            "README.md",
+            "docs/SPEC.md",
+            "docs/OFFLINE_PACKAGE.md",
+        ):
+            text = (REPOSITORY / relative).read_text(encoding="utf-8")
+            self.assertIn("Qwen3.5-0.8B", text, relative)
+            self.assertIn("BF16", text, relative)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -63,6 +63,17 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.server_port, 0)
         self.assertFalse(config.require_wav)
 
+    def test_example_config_uses_full_qwen35_bf16_model(self) -> None:
+        project_root = Path(__file__).resolve().parents[1]
+        payload = json.loads(
+            (project_root / "config.example.json").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(
+            payload["model_path"],
+            "models/Qwen3.5-0.8B-BF16.gguf",
+        )
+
     def test_rejects_unsupported_schema(self) -> None:
         payload = valid_payload()
         payload["schema_version"] = 2
