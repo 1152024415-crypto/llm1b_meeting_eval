@@ -25,11 +25,13 @@ git diff --check
 
 ## 当前模型发布基线
 
-- 项目/离线包版本：`0.2.0`。
-- 模型：完整 BF16 `Qwen3.5-0.8B`，固定文件名 `Qwen3.5-0.8B-BF16.gguf`。
-- GGUF 来源提交：`ggml-org/Qwen3.5-0.8B-GGUF@8fea620810c4afa23dd6443f999a48574c1611a3`。
+- 项目/离线包版本：`0.3.0`。
+- 模型：`Qwen3.5-2B Q4_K_M`，固定文件名 `Qwen3.5-2B-Q4_K_M.gguf`。
+- 官方权重：`Qwen/Qwen3.5-2B@15852e8c16360a2fea060d615a32b45270f8a8fc`；转换和量化使用 `llama.cpp b9637@aedb2a5e9ca3d4064148bbb919e0ddc0c1b70ab3`。
+- 最终 GGUF：1,274,396,160 字节；SHA-256 `7217a0fc69ea4f201fd9abe05361ccfd4d7537cd5f1c605711cd6a6568902e8d`。
 - llama.cpp 启动参数必须保留 `--reasoning off`，保证三行结果进入 `message.content`。
-- 重建命令：`python scripts\prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`。
+- 重建模型：`python scripts\build_qwen35_2b_model.py --cache-dir D:\proj\llm1b_meeting_eval-cache`。
+- 重建离线包：`python scripts\prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`。
 - 黄区不得自行替换同名模型；模型哈希变化时必须作为新的实验版本处理。
 
 ## 不变量
