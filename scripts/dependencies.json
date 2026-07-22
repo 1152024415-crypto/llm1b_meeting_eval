@@ -1,7 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "bundle_name": "llm1b_meeting_eval-offline",
-  "bundle_version": "0.2.0",
+  "bundle_version": "0.3.0",
   "dependencies": [
     {
       "id": "python",
@@ -18,23 +18,78 @@
       "id": "llama",
       "name": "llama.cpp Windows x64 CPU binaries",
       "version": "b9637",
+      "commit": "aedb2a5e9ca3d4064148bbb919e0ddc0c1b70ab3",
       "file_name": "llama-b9637-bin-win-cpu-x64.zip",
       "url": "https://github.com/ggml-org/llama.cpp/releases/download/b9637/llama-b9637-bin-win-cpu-x64.zip",
       "sha256": "f7783c2b8c007f95e710ac40f26a24861a80b603b0b739fc54d7c926a4716c1e",
       "size": 16906751,
-      "license_url": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
+      "license_url": "https://github.com/ggml-org/llama.cpp/blob/aedb2a5e9ca3d4064148bbb919e0ddc0c1b70ab3/LICENSE",
       "kind": "zip"
     },
     {
       "id": "model",
-      "name": "Qwen3.5-0.8B-GGUF BF16",
-      "version": "8fea620810c4afa23dd6443f999a48574c1611a3",
-      "file_name": "Qwen3.5-0.8B-BF16.gguf",
-      "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/8fea620810c4afa23dd6443f999a48574c1611a3/Qwen3.5-0.8B-BF16.gguf?download=true",
-      "sha256": "9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623",
-      "size": 1557662496,
-      "license_url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
-      "kind": "file"
+      "name": "Qwen3.5-2B Q4_K_M",
+      "version": "15852e8c16360a2fea060d615a32b45270f8a8fc+b9637+Q4_K_M",
+      "file_name": "Qwen3.5-2B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "sha256": "7217a0fc69ea4f201fd9abe05361ccfd4d7537cd5f1c605711cd6a6568902e8d",
+      "size": 1274396160,
+      "license_url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/LICENSE",
+      "kind": "generated",
+      "source_repository": "Qwen/Qwen3.5-2B",
+      "source_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "builder_version": "b9637",
+      "builder_commit": "aedb2a5e9ca3d4064148bbb919e0ddc0c1b70ab3",
+      "conversion_outtype": "f16",
+      "exclude_mtp": true,
+      "quantization": "Q4_K_M",
+      "source_files": [
+        {
+          "file_name": "chat_template.jinja",
+          "size": 7755,
+          "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+        },
+        {
+          "file_name": "config.json",
+          "size": 2908,
+          "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4"
+        },
+        {
+          "file_name": "LICENSE",
+          "size": 11544,
+          "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+        },
+        {
+          "file_name": "merges.txt",
+          "size": 3353259,
+          "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+        },
+        {
+          "file_name": "model.safetensors.index.json",
+          "size": 64460,
+          "sha256": "aca8afed9da75b0f050b408d270766fd77627f1af401e240f61c3b47d0db02f9"
+        },
+        {
+          "file_name": "model.safetensors-00001-of-00001.safetensors",
+          "size": 4548221488,
+          "sha256": "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1"
+        },
+        {
+          "file_name": "tokenizer.json",
+          "size": 12807982,
+          "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+        },
+        {
+          "file_name": "tokenizer_config.json",
+          "size": 16709,
+          "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+        },
+        {
+          "file_name": "vocab.json",
+          "size": 6722759,
+          "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+        }
+      ]
     },
     {
       "id": "llama_license",
@@ -50,12 +105,12 @@
     {
       "id": "model_license",
       "name": "Qwen3.5 Apache 2.0 license",
-      "version": "2fc06364715b967f1860aea9cf38778875588b17",
+      "version": "15852e8c16360a2fea060d615a32b45270f8a8fc",
       "file_name": "Qwen3.5-LICENSE.txt",
-      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/LICENSE",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B/resolve/15852e8c16360a2fea060d615a32b45270f8a8fc/LICENSE",
       "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
       "size": 11544,
-      "license_url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
+      "license_url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/LICENSE",
       "kind": "file"
     }
   ]

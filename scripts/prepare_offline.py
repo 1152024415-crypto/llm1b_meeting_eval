@@ -54,9 +54,20 @@ def _cached_dependency(
 ) -> Path:
     destination = cache_dir / dependency["file_name"]
     expected = str(dependency["sha256"]).casefold()
-    if destination.is_file() and sha256_file(destination) == expected:
+    expected_size = int(dependency["size"])
+    if (
+        destination.is_file()
+        and destination.stat().st_size == expected_size
+        and sha256_file(destination) == expected
+    ):
         print(f"使用缓存：{destination.name}")
         return destination
+    if dependency.get("kind") == "generated":
+        raise PreparationError(
+            f"生成模型缺失或校验失败：{destination}\n"
+            f"请先运行：python scripts\\build_qwen35_2b_model.py "
+            f"--cache-dir \"{cache_dir}\""
+        )
     if skip_download:
         raise PreparationError(f"缓存文件缺失或 SHA-256 不匹配：{destination}")
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -67,9 +78,12 @@ def _cached_dependency(
     _download_with_resume(str(dependency["url"]), partial)
     partial.replace(destination)
     actual = sha256_file(destination)
-    if actual != expected:
+    actual_size = destination.stat().st_size
+    if actual_size != expected_size or actual != expected:
         raise PreparationError(
-            f"下载文件 SHA-256 不匹配：{destination}；期望 {expected}，实际 {actual}"
+            f"下载文件校验失败：{destination}；"
+            f"期望 {expected_size} 字节/{expected}，"
+            f"实际 {actual_size} 字节/{actual}"
         )
     return destination
 
@@ -140,7 +154,7 @@ def prepare(
         dependencies = json.loads(dependencies_path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise PreparationError(f"无法读取依赖清单：{exc}") from exc
-    if dependencies.get("schema_version") != 1:
+    if dependencies.get("schema_version") != 2:
         raise PreparationError(
             f"不支持的依赖清单版本：{dependencies.get('schema_version')}"
         )
@@ -182,6 +196,8 @@ def prepare(
         "run.bat",
         "scripts/run.py",
         "scripts/test.py",
+        "scripts/build_qwen35_2b_model.py",
+        "scripts/model-build-requirements.txt",
         "scripts/verify_bundle.py",
         "scripts/dependencies.json",
     ):
