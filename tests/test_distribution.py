@@ -17,9 +17,9 @@ class DistributionTests(unittest.TestCase):
             (REPOSITORY / "scripts/dependencies.json").read_text(encoding="utf-8")
         )
 
-        self.assertEqual(payload["schema_version"], 1)
+        self.assertEqual(payload["schema_version"], 2)
         self.assertEqual(payload["bundle_name"], "llm1b_meeting_eval-offline")
-        self.assertEqual(payload["bundle_version"], "0.2.0")
+        self.assertEqual(payload["bundle_version"], "0.3.0")
         dependencies = payload["dependencies"]
         self.assertEqual(
             {item["id"] for item in dependencies},
@@ -42,19 +42,33 @@ class DistributionTests(unittest.TestCase):
             )
 
         model = next(item for item in dependencies if item["id"] == "model")
-        self.assertEqual(model["name"], "Qwen3.5-0.8B-GGUF BF16")
+        self.assertEqual(model["name"], "Qwen3.5-2B Q4_K_M")
         self.assertEqual(
             model["version"],
-            "8fea620810c4afa23dd6443f999a48574c1611a3",
+            "15852e8c16360a2fea060d615a32b45270f8a8fc+b9637+Q4_K_M",
         )
-        self.assertEqual(model["file_name"], "Qwen3.5-0.8B-BF16.gguf")
-        self.assertEqual(model["size"], 1_557_662_496)
+        self.assertEqual(model["file_name"], "Qwen3.5-2B-Q4_K_M.gguf")
+        self.assertEqual(model["source_revision"], "15852e8c16360a2fea060d615a32b45270f8a8fc")
+        self.assertEqual(model["builder_version"], "b9637")
+        self.assertEqual(model["builder_commit"], "aedb2a5e9ca3d4064148bbb919e0ddc0c1b70ab3")
+        self.assertEqual(model["quantization"], "Q4_K_M")
+        self.assertEqual(model["kind"], "generated")
+        self.assertEqual(model["size"], 1_274_396_160)
         self.assertEqual(
             model["sha256"],
-            "9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623",
+            "7217a0fc69ea4f201fd9abe05361ccfd4d7537cd5f1c605711cd6a6568902e8d",
         )
-        self.assertIn(model["version"], model["url"])
-        self.assertIn("Qwen3.5-0.8B-GGUF", model["url"])
+        self.assertIn(model["source_revision"], model["url"])
+        self.assertIn("Qwen3.5-2B", model["url"])
+        source_weights = next(
+            item for item in model["source_files"]
+            if item["file_name"].endswith(".safetensors")
+        )
+        self.assertEqual(source_weights["size"], 4_548_221_488)
+        self.assertEqual(
+            source_weights["sha256"],
+            "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1",
+        )
 
         model_license = next(
             item for item in dependencies if item["id"] == "model_license"
@@ -62,7 +76,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(model_license["file_name"], "Qwen3.5-LICENSE.txt")
         self.assertEqual(
             model_license["version"],
-            "2fc06364715b967f1860aea9cf38778875588b17",
+            "15852e8c16360a2fea060d615a32b45270f8a8fc",
         )
         self.assertEqual(model_license["size"], 11_544)
         self.assertEqual(
@@ -88,6 +102,7 @@ class DistributionTests(unittest.TestCase):
             "scripts/run.py",
             "scripts/test.py",
             "scripts/prepare_offline.py",
+            "scripts/build_qwen35_2b_model.py",
             "scripts/verify_bundle.py",
         ):
             command = [
@@ -123,7 +138,7 @@ class DistributionTests(unittest.TestCase):
             dependencies_path.write_text(
                 json.dumps(
                     {
-                        "schema_version": 1,
+                        "schema_version": 2,
                         "bundle_name": "llm1b_meeting_eval-offline",
                         "bundle_version": "test",
                         "dependencies": [
@@ -185,6 +200,68 @@ class DistributionTests(unittest.TestCase):
             )
             self.assertNotEqual(verify.returncode, 0)
             self.assertIn("SHA-256", verify.stdout + verify.stderr)
+
+    def test_missing_generated_model_points_to_builder(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cache = root / "cache"
+            output = root / "output"
+            cache.mkdir()
+            self._write_zip(
+                cache / "python.zip",
+                {"python.exe": b"fake-python", "python311._pth": b"python311.zip\n.\n"},
+            )
+            self._write_zip(cache / "llama.zip", {"llama-server.exe": b"fake"})
+            (cache / "llama-license.txt").write_bytes(b"llama-license")
+            (cache / "model-license.txt").write_bytes(b"model-license")
+            dependencies = [
+                self._dependency("python", "python.zip", cache),
+                self._dependency("llama", "llama.zip", cache),
+                {
+                    "id": "model",
+                    "name": "generated-model",
+                    "version": "test",
+                    "file_name": "missing.gguf",
+                    "url": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/revision",
+                    "sha256": "0" * 64,
+                    "size": 1,
+                    "license_url": "https://huggingface.co/Qwen/Qwen3.5-2B/blob/revision/LICENSE",
+                    "kind": "generated",
+                },
+                self._dependency("llama_license", "llama-license.txt", cache),
+                self._dependency("model_license", "model-license.txt", cache),
+            ]
+            manifest = root / "dependencies.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "schema_version": 2,
+                        "bundle_name": "llm1b-meeting-eval-offline",
+                        "bundle_version": "test",
+                        "dependencies": dependencies,
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            completed = subprocess.run(
+                [
+                    "python",
+                    str(REPOSITORY / "scripts/prepare_offline.py"),
+                    "--dependencies",
+                    str(manifest),
+                    "--cache-dir",
+                    str(cache),
+                    "--output-dir",
+                    str(output),
+                    "--no-archive",
+                ],
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("build_qwen35_2b_model.py", completed.stdout + completed.stderr)
 
     @staticmethod
     def _write_zip(path: Path, files: dict[str, bytes]) -> None:
