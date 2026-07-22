@@ -55,6 +55,8 @@ class LlamaServer:
             str(self.model),
             "--ctx-size",
             str(self.context_size),
+            "--reasoning",
+            "off",
         ]
 
     def __enter__(self) -> "LlamaServer":

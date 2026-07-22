@@ -35,6 +35,12 @@ class LlamaServerTests(unittest.TestCase):
         self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")
         self.assertEqual(command[command.index("--model") + 1], str(self.model))
 
+    def test_command_disables_reasoning_for_structured_output(self) -> None:
+        command = self.make_server().command
+
+        self.assertIn("--reasoning", command)
+        self.assertEqual(command[command.index("--reasoning") + 1], "off")
+
     def test_context_manager_terminates_started_process(self) -> None:
         process = MagicMock()
         process.poll.return_value = None
