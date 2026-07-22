@@ -8,7 +8,7 @@
     "5m",
     "5madd12db"
   ],
-  "model_path": "models/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "model_path": "models/Qwen3.5-0.8B-BF16.gguf",
   "server_path": "runtime/llama/llama-server.exe",
   "prompt_path": "prompts/meeting_scene_v1.txt",
   "generation": {

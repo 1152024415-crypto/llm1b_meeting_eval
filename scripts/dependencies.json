@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bundle_name": "llm1b_meeting_eval-offline",
-  "bundle_version": "0.1.0",
+  "bundle_version": "0.2.0",
   "dependencies": [
     {
       "id": "python",
@@ -27,13 +27,13 @@
     },
     {
       "id": "model",
-      "name": "Qwen2.5-1.5B-Instruct-GGUF Q4_K_M",
-      "version": "91cad51170dc346986eccefdc2dd33a9da36ead9",
-      "file_name": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true",
-      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
-      "size": 1117320736,
-      "license_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/LICENSE",
+      "name": "Qwen3.5-0.8B-GGUF BF16",
+      "version": "8fea620810c4afa23dd6443f999a48574c1611a3",
+      "file_name": "Qwen3.5-0.8B-BF16.gguf",
+      "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/8fea620810c4afa23dd6443f999a48574c1611a3/Qwen3.5-0.8B-BF16.gguf?download=true",
+      "sha256": "aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37",
+      "size": 1557662496,
+      "license_url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
       "kind": "file"
     },
     {
@@ -49,13 +49,13 @@
     },
     {
       "id": "model_license",
-      "name": "Qwen2.5 Apache 2.0 license",
-      "version": "91cad51170dc346986eccefdc2dd33a9da36ead9",
-      "file_name": "Qwen2.5-LICENSE.txt",
-      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/LICENSE",
-      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
-      "size": 11343,
-      "license_url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/LICENSE",
+      "name": "Qwen3.5 Apache 2.0 license",
+      "version": "2fc06364715b967f1860aea9cf38778875588b17",
+      "file_name": "Qwen3.5-LICENSE.txt",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/LICENSE",
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size": 11544,
+      "license_url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
       "kind": "file"
     }
   ]

@@ -219,7 +219,7 @@ def prepare(
     licenses_root = bundle_root / "third_party" / "licenses"
     licenses_root.mkdir(parents=True, exist_ok=True)
     shutil.copy2(llama_license_file, licenses_root / "llama.cpp-LICENSE.txt")
-    shutil.copy2(model_license_file, licenses_root / "Qwen2.5-LICENSE.txt")
+    shutil.copy2(model_license_file, licenses_root / "Qwen3.5-LICENSE.txt")
     config_template = json.loads(
         (project_root / "config.example.json").read_text(encoding="utf-8")
     )
@@ -236,7 +236,7 @@ def prepare(
         Path("runtime/llama/llama-server.exe"),
         Path("models") / model_dependency["file_name"],
         Path("third_party/licenses/llama.cpp-LICENSE.txt"),
-        Path("third_party/licenses/Qwen2.5-LICENSE.txt"),
+        Path("third_party/licenses/Qwen3.5-LICENSE.txt"),
     ]
     critical_files = []
     for relative in critical_paths:
