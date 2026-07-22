@@ -41,7 +41,7 @@ self.assertEqual(model["file_name"], "Qwen3.5-0.8B-BF16.gguf")
 self.assertEqual(model["size"], 1557662496)
 self.assertEqual(
     model["sha256"],
-    "aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37",
+    "9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623",
 )
 self.assertIn(model["version"], model["url"])
 self.assertIn("Qwen3.5-0.8B-GGUF", model["url"])
@@ -81,7 +81,7 @@ Expected: FAIL；失败位置必须指向 `0.1.0`、Qwen2.5 文件名、旧许�
   "version": "8fea620810c4afa23dd6443f999a48574c1611a3",
   "file_name": "Qwen3.5-0.8B-BF16.gguf",
   "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/8fea620810c4afa23dd6443f999a48574c1611a3/Qwen3.5-0.8B-BF16.gguf?download=true",
-  "sha256": "aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37",
+  "sha256": "9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623",
   "size": 1557662496,
   "license_url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
   "kind": "file"
@@ -157,7 +157,7 @@ Expected: 只允许 `CHANGELOG.md` 的历史 `0.1.0`/Qwen2.5 记录，当前操�
 
 Run: `python scripts/prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist`
 
-Expected: 下载 1,557,662,496 字节模型，实际 SHA-256 为 `aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37`，并生成版本 `0.2.0` 目录和 ZIP。
+Expected: 下载 1,557,662,496 字节模型，实际 SHA-256 为 `9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623`，并生成版本 `0.2.0` 目录和 ZIP。
 
 - [ ] **Step 2: 运行便携包自检**
 

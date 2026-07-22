@@ -51,7 +51,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(model["size"], 1_557_662_496)
         self.assertEqual(
             model["sha256"],
-            "aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37",
+            "9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623",
         )
         self.assertIn(model["version"], model["url"])
         self.assertIn("Qwen3.5-0.8B-GGUF", model["url"])

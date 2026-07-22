@@ -31,7 +31,7 @@
       "version": "8fea620810c4afa23dd6443f999a48574c1611a3",
       "file_name": "Qwen3.5-0.8B-BF16.gguf",
       "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/8fea620810c4afa23dd6443f999a48574c1611a3/Qwen3.5-0.8B-BF16.gguf?download=true",
-      "sha256": "aa54e16309475325f13544ae94ce20d928302f668cff45f720bf8ffb47030c37",
+      "sha256": "9a7bed4041b7975e0f71fa34670d1e9025213bc92905ac0db75d36c4fa3fa623",
       "size": 1557662496,
       "license_url": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
       "kind": "file"
