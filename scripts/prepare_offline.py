@@ -131,9 +131,10 @@ def _git_commit(project_root: Path) -> str | None:
 def _write_archive(bundle_root: Path, archive_path: Path) -> None:
     with zipfile.ZipFile(archive_path, "w", allowZip64=True) as archive:
         for path in sorted(bundle_root.rglob("*")):
-            if path.is_dir():
-                continue
             arcname = path.relative_to(bundle_root.parent).as_posix()
+            if path.is_dir():
+                archive.write(path, arcname.rstrip("/") + "/", zipfile.ZIP_STORED)
+                continue
             compression = (
                 zipfile.ZIP_STORED
                 if path.suffix.casefold() == ".gguf"

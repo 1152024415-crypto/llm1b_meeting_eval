@@ -163,7 +163,6 @@ class DistributionTests(unittest.TestCase):
                     "--output-dir",
                     str(output),
                     "--skip-download",
-                    "--no-archive",
                 ],
                 capture_output=True,
                 text=True,
@@ -200,6 +199,17 @@ class DistributionTests(unittest.TestCase):
             )
             self.assertNotEqual(verify.returncode, 0)
             self.assertIn("SHA-256", verify.stdout + verify.stderr)
+
+            archive_path = output / "llm1b_meeting_eval-offline-test.zip"
+            extracted = root / "extracted"
+            with zipfile.ZipFile(archive_path) as archive:
+                archive.extractall(extracted)
+            extracted_bundle = extracted / "llm1b_meeting_eval-offline"
+            for condition in ("2m", "2madd12db", "5m", "5madd12db"):
+                self.assertTrue(
+                    (extracted_bundle / "data" / condition).is_dir(),
+                    f"archive omitted empty data/{condition}",
+                )
 
     def test_missing_generated_model_points_to_builder(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
