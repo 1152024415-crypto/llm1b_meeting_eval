@@ -4,18 +4,18 @@
 
 ## A. 联网区：一条命令制作完整包
 
-要求：Windows x64、Python 3.11+、约 4 GB 可用磁盘。进入仓库根目录执行：
+要求：Windows x64、Python 3.11+、至少约 6 GB 可用磁盘。进入仓库根目录执行：
 
 ```bat
 python scripts\prepare_offline.py --cache-dir D:\proj\llm1b_meeting_eval-cache --output-dir dist
 ```
 
-脚本下载并校验固定版本的 Python、llama.cpp CPU 运行时、Qwen GGUF 及其官方许可文本。断线后再次执行会从 `.part` 文件续传；校验通过的缓存不会重下。产物是：
+脚本下载并校验固定版本的 Python、llama.cpp CPU 运行时、完整 BF16 `Qwen3.5-0.8B` GGUF 及其官方许可文本。模型文件约 1.45 GiB，不是 Q8/Q4 量化权重。断线后再次执行会从 `.part` 文件续传；校验通过的缓存不会重下。产物是：
 
 ```text
 dist\llm1b_meeting_eval-offline\
-dist\llm1b_meeting_eval-offline-0.1.0.zip
-dist\llm1b_meeting_eval-offline-0.1.0.zip.sha256
+dist\llm1b_meeting_eval-offline-0.2.0.zip
+dist\llm1b_meeting_eval-offline-0.2.0.zip.sha256
 ```
 
 制作完成后先做运行时校验：
@@ -24,7 +24,7 @@ dist\llm1b_meeting_eval-offline-0.1.0.zip.sha256
 python scripts\verify_bundle.py --bundle-root dist\llm1b_meeting_eval-offline --smoke-test
 ```
 
-把 ZIP 和 `.sha256` 一起上传到 GitHub Release 或用获准的介质带入黄区。不要把约 1 GB 的模型提交到 Git 历史。
+把 ZIP 和 `.sha256` 一起上传到 GitHub Release 或用获准的介质带入黄区。不要把约 1.45 GiB 的模型提交到 Git 历史。
 
 ### 缓存与重建
 
@@ -47,9 +47,9 @@ D:\meeting_eval\data\5madd12db\
 ```
 
 3. 双击根目录的 `run.bat`。
-4. 等待窗口显示结果目录。CPU 首次加载约 1 GB 模型需要时间，运行中不要关闭窗口。
+4. 等待窗口显示结果目录。CPU 首次加载约 1.45 GiB BF16 模型需要时间，运行中不要关闭窗口。
 
-`run.bat` 会使用包内 Python，首次自动从 `config.example.json` 复制出 `config.json`，随后启动本地推理服务。整个过程不需要 PowerShell、pip、Conda、CUDA 或互联网。
+`run.bat` 会使用包内 Python，首次自动从 `config.example.json` 复制出 `config.json`，随后启动本地推理服务。整个过程不需要 PowerShell、pip、Conda、CUDA 或互联网；BF16 模型已经在 ZIP 内，黄区不会下载模型。
 
 ### 运行前检查
 
@@ -83,7 +83,7 @@ runtime\python\python.exe -m meeting_eval --config config.json report --run-dir 
 在联网区读取 `.sha256` 记录的 64 位摘要；黄区可用 Windows 自带命令对 ZIP 复核：
 
 ```bat
-certutil -hashfile llm1b_meeting_eval-offline-0.1.0.zip SHA256
+certutil -hashfile llm1b_meeting_eval-offline-0.2.0.zip SHA256
 ```
 
 两者必须完全一致。解压后再执行 `verify_bundle.py`，它会逐个核对模型、Python、llama-server、提示词和核心代码等关键文件。

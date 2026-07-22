@@ -4,6 +4,6 @@
 
 - Python 3.11.9 Windows embeddable package，采用 Python Software Foundation License。许可证：https://docs.python.org/3/license.html
 - llama.cpp b9637 Windows x64 CPU binaries，采用 MIT License。离线包内副本：`licenses/llama.cpp-LICENSE.txt`；官方来源：https://github.com/ggml-org/llama.cpp/blob/master/LICENSE
-- Qwen2.5-1.5B-Instruct-GGUF Q4_K_M，采用 Apache License 2.0。离线包内副本：`licenses/Qwen2.5-LICENSE.txt`；官方来源：https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/main/LICENSE
+- Qwen3.5-0.8B-GGUF BF16，采用 Apache License 2.0。离线包内副本：`licenses/Qwen3.5-LICENSE.txt`；模型转换来源：https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF；官方许可证：https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE
 
 精确下载地址、文件大小和 SHA-256 见 [`scripts/dependencies.json`](../scripts/dependencies.json)。打包脚本会在组装前强制校验每个下载文件；仓库源码不重复保存第三方许可全文，制作出的离线包会携带校验后的官方许可副本。
